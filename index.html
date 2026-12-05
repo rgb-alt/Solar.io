@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Control Center | Philippines</title>
+<meta name="description" content="SCADA-inspired solar monitoring platform for real-time generation, plant performance, operational analytics and energy insights.">
+<style>
+  :root {
+    --bg: #05080f;
+    --panel: #0a1019;
+    --panel-2: #0f1724;
+    --border: #18233a;
+    --text: #e6edf7;
+    --muted: #8b9bb8;
+    --sun: #3ddc97;
+    --sun-2: #16a34a;
+    --ok: #3ddc97;
+    --accent: #3ddc97;
+    --radius: 14px;
+  }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  header.hero {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 0 44px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--sun); border: 1px solid rgba(61,220,151,.4);
+    padding: 6px 12px; border-radius: 999px; background: rgba(61,220,151,.08);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  h1 { font-size: clamp(32px, 5vw, 52px); margin: 18px 0 8px; letter-spacing: -.02em; }
+  h1 .sun { color: var(--sun); }
+  .subtitle { font-size: 18px; color: var(--accent); margin: 0 0 14px; font-weight: 600; }
+  .lede { color: var(--muted); max-width: 720px; margin: 0 0 26px; font-size: 16px; }
+  .cta {
+    display: inline-block; text-decoration: none; font-weight: 700;
+    background: var(--accent);
+    color: #0b1220; padding: 12px 22px; border-radius: 8px;
+    transition: background .15s ease;
+  }
+  .cta:hover { background: #7fd9f5; }
+  .cta:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* Navigation and skip link */
+  .skip { position: absolute; left: -9999px; top: 8px; background: var(--sun); color: #1a1204; padding: 8px 12px; border-radius: 8px; z-index: 100; }
+  .skip:focus { left: 12px; }
+  .topbar { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+  .brand { text-decoration: none; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+  .nav-links { display: flex; gap: 18px; font-size: 14px; }
+  .nav-links a { text-decoration: none; color: var(--muted); }
+  .nav-links a:hover, .nav-links a:focus-visible { color: var(--text); }
+  .nav-cta { text-decoration: none; font-size: 14px; font-weight: 600; color: var(--sun); border: 1px solid rgba(61,220,151,.45); padding: 7px 14px; border-radius: 10px; }
+  .nav-cta:hover { background: rgba(61,220,151,.1); }
+  @media (max-width: 640px) { .nav-links { display: none; } .brand span { font-size: 15px; } }
+  section[id] { scroll-margin-top: 72px; }
+
+  /* Stats strip (demo values) */
+  section { padding: 40px 0; }
+  .section-title { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .stat .value { font-size: 30px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat .value small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .stat .delta { font-size: 13px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .stat .delta::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .6; }
+  .stat { position: relative; overflow: hidden; transition: border-color .15s ease; }
+  .stat:hover { border-color: var(--accent); }
+  .stat::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); opacity: .6; }
+  .stat .value { letter-spacing: -.01em; }
+  .demo-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* Feature cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; display: flex; flex-direction: column; gap: 8px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .icon {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--panel-2); font-size: 22px; margin-bottom: 6px;
+  }
+  .card h3 { margin: 0; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* Heatmap */
+  .heatmap-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+  .heatmap { display: grid; grid-template-columns: repeat(53, 1fr); gap: 3px; }
+  .heatmap i { display: block; aspect-ratio: 1 / 1; border-radius: 3px; background: var(--panel-2); }
+  .legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 12px; justify-content: flex-end; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  /* Single line diagram */
+  .sld { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; overflow-x: auto; }
+  .sld svg { width: 100%; min-width: 560px; height: auto; display: block; }
+
+  footer { border-top: 1px solid var(--border); padding: 24px 0; color: var(--muted); font-size: 14px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+    .card, .cta { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="topbar" aria-label="Primary">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="Solar Control Center home"><span>Solar Control Center</span></a>
+    <div class="nav-links">
+      <a href="#snap">Snapshot</a>
+      <a href="#features">Features</a>
+      <a href="#heat">Heatmap</a>
+      <a href="#sld">Diagram</a>
+    </div>
+    <a class="nav-cta" href="https://solar-operations-monitoring-dashboard.streamlit.app/" target="_blank" rel="noopener">Open dashboard</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="badge"><span class="dot" aria-hidden="true"></span> Live monitoring</span>
+    <h1>Solar Control Center</h1>
+    <p class="subtitle">Intelligent Solar Operations &amp; Monitoring Dashboard</p>
+    <p class="lede">A SCADA-inspired platform giving real-time visibility into solar generation, plant performance, operational analytics and energy insights across the Philippines.</p>
+    <a class="cta" href="https://solar-operations-monitoring-dashboard.streamlit.app/" target="_blank" rel="noopener">Launch Dashboard →</a>
+  </div>
+</header>
+
+<main id="main"></main>
+<section aria-labelledby="snap">
+  <div class="wrap">
+    <h2 id="snap" class="section-title">Plant snapshot</h2>
+    <div class="stats">
+      <div class="stat"><div class="label">Current output</div><div class="value">— <small>kW</small></div><div class="delta">Connect data source</div></div>
+      <div class="stat"><div class="label">Energy today</div><div class="value">— <small>kWh</small></div><div class="delta">Connect data source</div></div>
+      <div class="stat"><div class="label">Performance ratio</div><div class="value">— <small>%</small></div><div class="delta">Connect data source</div></div>
+      <div class="stat"><div class="label">Equipment status</div><div class="value">— <small>units online</small></div><div class="delta">Connect data source</div></div>
+    </div>
+    <p class="demo-note">Live values are served by the dashboard app. This page shows placeholders only.</p>
+  </div>
+</section>
+
+<section aria-labelledby="features">
+  <div class="wrap">
+    <h2 id="features" class="section-title">What's inside</h2>
+    <div class="grid">
+      <a class="card" href="https://solar-operations-monitoring-dashboard.streamlit.app/" target="_blank" rel="noopener">
+        <h3>Analytics</h3>
+        <p>Monitor energy production and plant KPIs over time, with trends you can compare across periods.</p>
+      </a>
+      <a class="card" href="https://solar-operations-monitoring-dashboard.streamlit.app/" target="_blank" rel="noopener">
+        <h3>Real-Time Monitoring</h3>
+        <p>Track current power generation and equipment status as readings come in.</p>
+      </a>
+      <a class="card" href="https://solar-operations-monitoring-dashboard.streamlit.app/" target="_blank" rel="noopener">
+        <h3>Single Line Diagram</h3>
+        <p>An interactive SLD for operational visibility from array to point of interconnection.</p>
+      </a>
+      <a class="card" href="https://solar-operations-monitoring-dashboard.streamlit.app/" target="_blank" rel="noopener">
+        <h3>Solar Heatmap</h3>
+        <p>A GitHub-style calendar of daily solar performance, so good and weak days stand out at a glance.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="heat">
+  <div class="wrap">
+    <h2 id="heat" class="section-title">Performance heatmap (sample)</h2>
+    <div class="heatmap-wrap">
+      <div class="heatmap" id="heatmap" role="img" aria-label="Sample yearly heatmap of daily solar performance"></div>
+      <div class="legend">Less <i style="background:#0f1724"></i><i style="background:#14532d"></i><i style="background:#15803d"></i><i style="background:#22c55e"></i><i style="background:#3ddc97"></i> More</div>
+    </div>
+    <p class="demo-note">Illustrative pattern only. Real daily values appear in the dashboard.</p>
+  </div>
+</section>
+
+<section aria-labelledby="sld">
+  <div class="wrap">
+    <h2 id="sld" class="section-title">Single line diagram (overview)</h2>
+    <div class="sld">
+      <svg viewBox="0 0 720 180" role="img" aria-label="Simplified single line diagram: PV array, inverter, transformer, grid">
+        <g stroke="var(--accent)" stroke-width="2" fill="none">
+          <line x1="110" y1="90" x2="200" y2="90"/>
+          <line x1="300" y1="90" x2="390" y2="90"/>
+          <line x1="490" y1="90" x2="580" y2="90"/>
+          <line x1="580" y1="90" x2="660" y2="90"/>
+        </g>
+        <g fill="var(--panel-2)" stroke="var(--border)" stroke-width="2">
+          <rect x="20" y="60" width="90" height="60" rx="8"/>
+          <rect x="200" y="60" width="100" height="60" rx="8"/>
+          <rect x="390" y="60" width="100" height="60" rx="8"/>
+          <rect x="580" y="60" width="110" height="60" rx="8"/>
+        </g>
+        <g fill="var(--text)" font-size="13" font-family="system-ui, sans-serif" text-anchor="middle">
+          <text x="65" y="95">PV array</text>
+          <text x="250" y="95">Inverter</text>
+          <text x="440" y="95">Transformer</text>
+          <text x="635" y="95">Grid tie</text>
+        </g>
+        <circle cx="580" cy="150" r="0" fill="none"/>
+      </svg>
+    </div>
+    <p class="demo-note">Simplified overview. The full interactive SLD is in the dashboard.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap row">
+    <span>Solar Control Center · Philippines</span>
+    <a href="https://solar-operations-monitoring-dashboard.streamlit.app/" target="_blank" rel="noopener">Open dashboard →</a>
+  </div>
+</footer>
+
+<script>
+  // Sample heatmap: 53 weeks x 7 days, deterministic pattern (no real data).
+  (function () {
+    var el = document.getElementById('heatmap');
+    if (!el) return;
+    var palette = ['#0f1724', '#14532d', '#15803d', '#22c55e', '#3ddc97'];
+    var frag = document.createDocumentFragment();
+    for (var w = 0; w < 53; w++) {
+      for (var d = 0; d < 7; d++) {
+        var i = document.createElement('i');
+        var seasonal = Math.sin((w / 53) * Math.PI * 2 - 1) * 0.5 + 0.5; // rough seasonal curve
+        var noise = ((w * 7 + d) * 37 % 100) / 100;
+        var level = Math.max(0, Math.min(4, Math.round((seasonal * 0.6 + noise * 0.6) * 4)));
+        i.style.background = palette[level];
+        i.title = 'Week ' + (w + 1) + ', day ' + (d + 1) + ' (sample)';
+        frag.appendChild(i);
+      }
+    }
+    el.appendChild(frag);
+  })();
+</script>
+</body>
+</html>
